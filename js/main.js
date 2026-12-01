@@ -562,8 +562,52 @@
         if (!es[0].isIntersecting) return;
         preIo.disconnect();
         bImgs.forEach(function (im) { im.loading = 'eager'; });
+        vLoad();
       }, { rootMargin: '1200px 0px' });
       preIo.observe(bSec);
+    }
+    // на каждом этапе проигрывается свой фрагмент видео (без привязки кадров к прокрутке)
+    var bVid = bSec.querySelector('.bld-vid');
+    var SEG = [[0, 0.90, 1], [0.90, 1.50, 0.6], [1.50, 3.25, 1], [3.25, 4.95, 1], [4.95, 6.30, 1], [6.30, 7.95, 1]];
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var vSeen = false, vJob = 0;
+    function vLoad() {
+      if (!bVid || calm || bVid.getAttribute('src')) return;
+      var big = Math.max(window.innerWidth, window.innerHeight * 0.9) * Math.min(2, window.devicePixelRatio || 1) > 1400
+        && window.innerWidth >= 720;
+      bVid.preload = 'auto';
+      bVid.src = bVid.getAttribute(big ? 'data-hd' : 'data-sd');
+    }
+    function vPlay(i) {
+      if (!bVid || calm || !vSeen) return;
+      vLoad();
+      var job = ++vJob, s = SEG[i];
+      var go = function () {
+        if (job !== vJob) return;
+        bVid.currentTime = s[0];
+        bVid.playbackRate = s[2];
+        var pr = bVid.play();
+        var watch = function () {
+          if (job !== vJob) return;
+          if (bVid.currentTime >= s[1] || bVid.ended) { bVid.pause(); bVid.currentTime = s[1]; return; }
+          requestAnimationFrame(watch);
+        };
+        if (pr && pr.then) {
+          pr.then(function () { if (job === vJob) { bVid.classList.add('on'); watch(); } })
+            .catch(function () { if (job === vJob) bVid.classList.remove('on'); });   // автозапуск запрещён: остаётся фото этапа
+        } else { bVid.classList.add('on'); watch(); }
+      };
+      if (bVid.readyState >= 1) go(); else bVid.addEventListener('loadedmetadata', go, { once: true });
+    }
+    if (bVid) {
+      bVid.addEventListener('error', function () { bVid.classList.remove('on'); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) {
+          var now = es[es.length - 1].isIntersecting;
+          if (now && !vSeen) { vSeen = true; vPlay(Math.max(0, bcur)); }
+          else if (!now && vSeen) { vSeen = false; vJob++; bVid.pause(); }
+        }, { threshold: 0.35 }).observe(bSec.querySelector('.bld-fig'));
+      } else { vSeen = true; }
     }
     function bUpd() {
       btick = false;
@@ -579,6 +623,7 @@
         bImgs.forEach(function (im, k) { im.classList.toggle('is-on', k === i); });
         bItems.forEach(function (li, k) { li.classList.toggle('is-on', k === i); });
         setHud(i);
+        vPlay(i);
         var sn = document.getElementById('st-num'); if (sn) sn.textContent = '0' + (i + 1) + ' / 0' + bn;
       }
     }

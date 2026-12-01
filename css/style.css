@@ -638,3 +638,11 @@ body:not(.edit) .ph,body:not(.edit) .ph-line,body:not(.edit) .creds{display:none
 @media(max-width:719px){html[lang="kk"] .st-det p{grid-template-columns:6.4em 1fr;padding-block:5px}html[lang="kk"] .st-det i{letter-spacing:.02em}}
 @media(min-width:980px){html[lang="kk"] .st-det p{grid-template-columns:9.4em 1fr}html[lang="kk"] .st-det i{letter-spacing:.04em}}
 @media(max-width:719px){html[lang="kk"] .bld-fig{max-height:24.5svh}html[lang="kk"] .st-det p{line-height:1.25;padding-block:4px}html[lang="kk"] .bld .st-list li b{margin-bottom:3px}html[lang="kk"] .st-bar{margin:8px 0 4px}html[lang="kk"] .bld-cta{margin-top:6px}}
+
+/* видео по этапам поверх фото этапа */
+.bld-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .35s;pointer-events:none}
+.bld-vid.on{opacity:1}
+.bld-fig img{transform:none}
+@media(prefers-reduced-motion:reduce){.bld-vid{display:none}}
+/* на узких и «квадратных» экранах компьютера здание видно целиком */
+@media(min-width:980px) and (max-aspect-ratio:3/2){.bld-fig img,.bld-vid{object-fit:contain}}

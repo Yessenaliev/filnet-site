@@ -52,7 +52,7 @@ def set_head(page, self_url):
 # --- русская страница: ru/index.html ---
 ru = set_head(SRC, URL + 'ru/')
 for attr in ['href="css/', 'src="js/', 'src="assets/', 'data-src="assets/', 'data-lb="assets/',
-             'poster="assets/', 'href="privacy.html']:
+             'poster="assets/', 'data-hd="assets/', 'data-sd="assets/', 'href="privacy.html']:
     ru = ru.replace(attr, attr.replace('="', '="../', 1))
 ru = re.sub(r'srcset="[^"]*"', lambda m: m.group(0).replace('assets/', '../assets/'), ru)
 
