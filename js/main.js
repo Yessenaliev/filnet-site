@@ -573,8 +573,10 @@
     var vSeen = false, vJob = 0;
     function vLoad() {
       if (!bVid || calm || bVid.getAttribute('src')) return;
-      var big = Math.max(window.innerWidth, window.innerHeight * 0.9) * Math.min(2, window.devicePixelRatio || 1) > 1400
-        && window.innerWidth >= 720;
+      // версия выбирается по тому, сколько пикселей реально нужно области видео
+      var fig = bVid.parentNode, wide = fig.clientWidth, tall = fig.clientHeight * 16 / 9;
+      var shown = getComputedStyle(bVid).objectFit === 'contain' ? Math.min(wide, tall) : Math.max(wide, tall);
+      var big = shown * Math.min(2, window.devicePixelRatio || 1) > 1100;
       bVid.preload = 'auto';
       bVid.src = bVid.getAttribute(big ? 'data-hd' : 'data-sd');
     }
